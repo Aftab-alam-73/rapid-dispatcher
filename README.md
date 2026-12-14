@@ -61,8 +61,3 @@ npm run test:all       # Unit + PostgreSQL integration tests (concurrency, trans
    - Assignment computes road-adjusted straight-line ETA (`estimateEtaMinutes`) and displays it on booking cards and SMS notifications.
    - `GET /api/bookings/summary/daily` powers live operational KPIs (total bookings today, counts per status, and average minutes from `requested` to `at_pickup`).
 
-## Known Gaps & What I Would Improve With More Time
-
-- **Real-Time Push (SSE / WebSockets):** Replace 3-second polling on the dispatcher board with Server-Sent Events or WebSockets for instant multi-dispatcher updates.
-- **Road-Network Routing & Live GPS Telemetry:** Integrate OSRM or Google Maps Distance Matrix API for traffic-aware ETAs and stream live ambulance GPS coordinates onto an interactive Hyderabad map (Leaflet/Mapbox).
-- **Authentication & Role-Based Access:** Add JWT/session authentication and audit trails identifying which dispatcher triggered each booking or status change.
