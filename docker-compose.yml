@@ -1,0 +1,73 @@
+services:
+  queue: # SQS-compatible (ElasticMQ)
+    image: softwaremill/elasticmq-native:1.7.1
+    container_name: rapid_dispatch_sqs
+    ports:
+      - "9324:9324"
+    volumes:
+      - ./backend/infra/elasticmq.conf:/opt/elasticmq.conf:ro
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: rapid_dispatch_db
+    environment:
+      POSTGRES_USER: dispatch
+      POSTGRES_PASSWORD: dispatch # local development only
+      POSTGRES_DB: rapiddispatch
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dispatch -d rapiddispatch"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  # api:
+  #   build:
+  #     context: ./backend
+  #   container_name: rapid_dispatch_api
+  #   environment:
+  #     PORT: 3000
+  #     CORS_ORIGIN: "*"
+  #     SQS_ENDPOINT: http://queue:9324
+  #     SQS_QUEUE_URL: http://queue:9324/000000000000/booking-events
+  #     AWS_REGION: ap-south-1
+  #     DATABASE_URL: postgres://dispatch:dispatch@postgres:5432/rapiddispatch
+  #   ports:
+  #     - "3000:3000"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     queue:
+  #       condition: service_started
+  #   restart: on-failure
+
+  # worker:
+  #   build:
+  #     context: ./backend
+  #   container_name: rapid_dispatch_worker
+  #   command: ["node", "dist/worker.js"]
+  #   environment:
+  #     SQS_ENDPOINT: http://queue:9324
+  #     SQS_QUEUE_URL: http://queue:9324/000000000000/booking-events
+  #     AWS_REGION: ap-south-1
+  #   depends_on:
+  #     queue:
+  #       condition: service_started
+  #   restart: on-failure
+
+  # frontend:
+  #   build:
+  #     context: ./frontend
+  #   container_name: rapid_dispatch_ui
+  #   environment:
+  #     VITE_API_BASE_URL: http://localhost:3000
+  #   ports:
+  #     - "5173:5173"
+  #   depends_on:
+  #     - api
+
+volumes:
+  pgdata:
